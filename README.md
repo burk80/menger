@@ -28,7 +28,7 @@ Simulation first (LiteX + VexRiscv + LiteDRAM in Verilator), then a used dev boa
 
 ## Status
 
-Design phase. The full architecture notes from the first design session are in [docs/architecture.md](docs/architecture.md) (English; Swedish original in docs/architecture.sv.md). Nothing is built yet. Discussion, criticism, and better ideas are welcome — that's what this repo is for.
+Design phase. The full architecture notes from the first design session are in [docs/architecture.md](docs/architecture.md). Nothing is built yet. Discussion, criticism, and better ideas are welcome — that's what this repo is for.
 
 ## Principles
 
