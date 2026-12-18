@@ -126,3 +126,17 @@ First step choice: LiteX + VexRiscv + LiteDRAM simulation in Verilator (free), o
 - Simulation first or dev board first.
 - License for hardware and firmware.
 - Home build or product. Architecture stands either way; product is decided by someone else asking for the card.
+
+## Resolution as zoom: bitplanes per expert
+
+Quantization is a compromise made to fit. With cheap memory in quantity, resolution becomes a dial instead of a fixed choice.
+
+The master model lives in f16 on NVMe. The system quantizes it down itself, with one calibration, into a ladder: q8 as the working version in card memory, q4 for coarse passes and cold experts, f16 zoomed in where needed. Each step is roughly one more decimal of precision, at double the memory and bandwidth.
+
+Storage is bitplanes per expert, following Any-Precision LLM as prior art: incremental quantization where higher precision is built by appending bits to the coarse value, and planes are stored so the engine loads only the planes it needs. Zooming in an expert means reading more of its planes. No re-quantization, no delta arithmetic, no duplicate copies of the same expert at different resolutions.
+
+Per-expert granularity is the point. The router already selects experts one by one; the governor selects how many planes each selected expert gets, based on sensitivity, temperature, uncertainty, and free capacity. Coarse planes of many experts stay resident; fine planes are fetched only for experts being zoomed. Parity follows plane value: coarse planes protected hard, fine planes reloadable from NVMe.
+
+Flow: coarse pass first for a fast base answer, measure uncertainty, recompute the uncertain parts zoomed in, specialize per session or agent over time. Idle cards prefetch planes, zoom in advance, and speculate within a power budget. The governor is software near the kernel: driver talks to cards, governor owns placement, balancing, zoom, roles, and session isolation, firmware on the cards owns training, parity, and matmul.
+
+Start simple, per-layer or fixed resolution, but move to bitplanes per expert quickly: that is where the memory saving and the avoided loading live. Colibri today runs essentially fixed int4; Menger makes resolution a runtime choice. This can be prototyped in pure software on CPU before any hardware exists.
