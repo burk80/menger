@@ -30,6 +30,16 @@ Simulation first (LiteX + VexRiscv + LiteDRAM in Verilator), then a used dev boa
 
 Design phase. The full architecture notes from the first design session are in [docs/architecture.md](docs/architecture.md). Nothing is built yet. Discussion, criticism, and better ideas are welcome — that's what this repo is for.
 
+## The pieces
+
+Menger is split into parts that each stand on their own:
+
+- **[menger-hardware](https://github.com/burk80/menger-hardware)** — the cards: form factor, parity, self-configuration.
+- **[colibri-bitplanes](https://github.com/burk80/colibri-bitplanes)** — the software variant: Colibri as it is, plus bitplanes per expert, so resolution can be raised when needed. No hardware required; this is where the idea gets measured first.
+- **[menger-governor](https://github.com/burk80/menger-governor)** — the resource governor: placement, active balancing, parity and sessions for uneven units. Written to be reusable in similar projects, not only Menger.
+
+This repo holds the architecture and the [forum](https://github.com/burk80/menger/discussions), where the parts meet.
+
 ## Principles
 
 - Fractal thinking: solve a small problem well and it scales up; solve a big one and it scales down.
