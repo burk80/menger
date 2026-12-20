@@ -15,15 +15,22 @@ fi
 source "$HOME/.cargo/env"
 
 echo "=== Hämtar Menger-koden ==="
-# Alternativ 1: tarballen från Muse (lägg den i hemkatalogen först)
-if [ -f "$HOME/menger-bitplane-rust-kod.tar.gz" ]; then
-  tar -xzf "$HOME/menger-bitplane-rust-kod.tar.gz" -C "$HOME"
-# Alternativ 2: klona från GitHub
-elif [ ! -d "$HOME/menger-bitplane-rust" ]; then
-  echo "Ingen tarball hittad. Lägg menger-bitplane-rust-kod.tar.gz i hemkatalogen och kör igen,"
-  echo "eller klona manuellt."
+# Tarballen laddas ner automatiskt från repot, ingen manuell kopiering behövs.
+TARBALL="$HOME/menger-bitplane-rust-kod.tar.gz"
+TARBALL_URL="https://raw.githubusercontent.com/burk80/menger/main/menger-bitplane-rust-kod.tar.gz"
+if curl -fsSL "$TARBALL_URL" -o "$TARBALL.tmp"; then
+  mv "$TARBALL.tmp" "$TARBALL"
+  echo "Tarball nedladdad från $TARBALL_URL"
+elif [ -f "$TARBALL" ]; then
+  echo "Nedladdningen misslyckades, använder befintlig tarball i hemkatalogen."
+  rm -f "$TARBALL.tmp"
+else
+  echo "Kunde inte ladda ner tarballen från $TARBALL_URL"
+  echo "Kontrollera nätverket och kör igen."
+  rm -f "$TARBALL.tmp"
   exit 1
 fi
+tar -xzf "$TARBALL" -C "$HOME"
 
 cd "$HOME/menger-bitplane-rust"
 
