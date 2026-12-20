@@ -54,7 +54,11 @@ cargo run --release -- olmoe verify
 echo "=== Snabb genereringstest ==="
 cargo run --release -- olmoe generate --bits bf16 --max-new 16 "The theory of relativity states that"
 
+echo "=== Hämtar körplan och kalibreringstext ==="
+curl -fsSL "https://raw.githubusercontent.com/burk80/menger/main/menger-proxmox-korplan.md" -o "$HOME/menger-proxmox-korplan.md"
+curl -fsSL "https://raw.githubusercontent.com/burk80/menger/main/menger-kalibrering.tar.gz" -o "$HOME/menger-kalibrering.tar.gz"
+tar -xzf "$HOME/menger-kalibrering.tar.gz" -C "$HOME"
+
 echo ""
-echo "Klart. Nästa steg: pilotkörning enligt menger-proxmox-korplan.md"
-echo "Kalibreringstexten ligger i menger-kalibrering.tar.gz om du vill packa upp den:"
-echo "  tar -xzf ~/menger-kalibrering.tar.gz"
+echo "Klart. Nästa steg: pilotkörning enligt ~/menger-proxmox-korplan.md"
+echo "Kalibreringstexten är uppackad i hemkatalogen."
