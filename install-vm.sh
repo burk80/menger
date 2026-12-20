@@ -38,11 +38,15 @@ echo "=== Bygger och testar ==="
 cargo build --release
 cargo test --release
 
-echo "=== Miljövariabler ==="
+echo "=== Miljövariabler (.env) ==="
 # Expertcache 20 GB i 28 GB VM
+cat > "$HOME/menger-bitplane-rust/.env" << 'EOF'
+OLMOE_EXPERT_CACHE_MB=20000
+EOF
 grep -q OLMOE_EXPERT_CACHE_MB "$HOME/.bashrc" || \
   echo 'export OLMOE_EXPERT_CACHE_MB=20000' >> "$HOME/.bashrc"
 export OLMOE_EXPERT_CACHE_MB=20000
+set -a; source "$HOME/menger-bitplane-rust/.env"; set +a
 
 echo "=== Verifierar modellen (hämtar vikter första gången, ~13 GB) ==="
 cargo run --release -- olmoe verify
