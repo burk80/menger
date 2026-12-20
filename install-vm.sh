@@ -39,13 +39,13 @@ cargo build --release
 cargo test --release
 
 echo "=== Miljövariabler (.env) ==="
-# Expertcache 20 GB i 28 GB VM
+# Expertcache 16 GB i 28 GB VM, 20 GB gav OOM
 cat > "$HOME/menger-bitplane-rust/.env" << 'EOF'
-OLMOE_EXPERT_CACHE_MB=20000
+OLMOE_EXPERT_CACHE_MB=16000
 EOF
 grep -q OLMOE_EXPERT_CACHE_MB "$HOME/.bashrc" || \
-  echo 'export OLMOE_EXPERT_CACHE_MB=20000' >> "$HOME/.bashrc"
-export OLMOE_EXPERT_CACHE_MB=20000
+  echo 'export OLMOE_EXPERT_CACHE_MB=16000' >> "$HOME/.bashrc"
+export OLMOE_EXPERT_CACHE_MB=16000
 set -a; source "$HOME/menger-bitplane-rust/.env"; set +a
 
 echo "=== Verifierar modellen (hämtar vikter första gången, ~13 GB) ==="
@@ -64,7 +64,7 @@ echo "=== Startar pilotkörningen i tmux ==="
 # överlever att konsolen stängs. Anslut med: tmux attach -t menger
 tmux kill-session -t menger 2>/dev/null || true
 tmux new-session -d -s menger \
-  "cd $HOME/menger-bitplane-rust && export OLMOE_EXPERT_CACHE_MB=20000 && cargo run --release -- olmoe trainlog --file $HOME/menger-kalibrering/pilot.txt --out pilot.csv --verified-reference 'olmoe verify, referenstokens exakt' 2>&1 | tee pilot.log; echo PILOT KLAR; bash"
+  "cd $HOME/menger-bitplane-rust && export OLMOE_EXPERT_CACHE_MB=16000 && cargo run --release -- olmoe trainlog --file $HOME/menger-kalibrering/pilot.txt --out pilot.csv --verified-reference 'olmoe verify, referenstokens exakt' 2>&1 | tee pilot.log; echo PILOT KLAR; bash"
 
 echo ""
 echo "Klart. Pilotkörningen går i tmux-sessionen 'menger'."
