@@ -59,6 +59,14 @@ curl -fsSL "https://raw.githubusercontent.com/burk80/menger/main/menger-proxmox-
 curl -fsSL "https://raw.githubusercontent.com/burk80/menger/main/menger-kalibrering.tar.gz" -o "$HOME/menger-kalibrering.tar.gz"
 tar -xzf "$HOME/menger-kalibrering.tar.gz" -C "$HOME"
 
+echo "=== Startar pilotkörningen i tmux ==="
+# Pilot ~500 tokens, mäter tok/s per nivå. Kör i tmux så den
+# överlever att konsolen stängs. Anslut med: tmux attach -t menger
+tmux kill-session -t menger 2>/dev/null || true
+tmux new-session -d -s menger \
+  "cd $HOME/menger-bitplane-rust && export OLMOE_EXPERT_CACHE_MB=20000 && cargo run --release -- olmoe trainlog --file $HOME/menger-kalibrering/pilot.txt --out pilot.csv --verified-reference 'olmoe verify, referenstokens exakt' 2>&1 | tee pilot.log; echo PILOT KLAR; bash"
+
 echo ""
-echo "Klart. Nästa steg: pilotkörning enligt ~/menger-proxmox-korplan.md"
-echo "Kalibreringstexten är uppackad i hemkatalogen."
+echo "Klart. Pilotkörningen går i tmux-sessionen 'menger'."
+echo "Se den med: tmux attach -t menger   (lämna med Ctrl+B, D)"
+echo "Körplanen finns i ~/menger-proxmox-korplan.md"
